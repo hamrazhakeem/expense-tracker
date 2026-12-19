@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A budgeting app that builds each month for you (help us name it)</title>
+<meta name="description" content="Set your budget once and every month starts from it. Track what is left, and see what is really in your savings. Join the waitlist and help name the app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='9' fill='%2317181C'/%3E%3Crect x='7' y='8' width='16' height='4' rx='2' fill='%23fff'/%3E%3Crect x='7' y='14' width='11' height='4' rx='2' fill='%23fff' opacity='.8'/%3E%3Crect x='7' y='20' width='14' height='3' rx='1.5' fill='%23fff' opacity='.55'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#17181C; --body:#4A4D55; --mute:#80838C; --blue:#17181C; --blue-d:#3A3C44;
+  --green:#0E9F6E; --amber:#C97A06; --bg2:#F3F3F1; --line:#E3E3DF; --err:#C0262D;
+  --f:"Figtree","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{margin:0;font:400 1.0625rem/1.65 var(--f);color:var(--body);background:#fff;-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--ink);margin:0;letter-spacing:-.025em}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.num{font-variant-numeric:tabular-nums}
+.hero>*,.feat>*,.name .wrap>*{min-width:0}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
+.btn{display:inline-block;white-space:nowrap;font:600 .98rem var(--f);background:var(--blue);color:#fff;border:0;border-radius:11px;padding:13px 22px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--blue-d)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sm{padding:10px 18px;font-size:.92rem}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:72px;align-items:center;padding-top:72px;padding-bottom:96px}
+h1{font-size:clamp(2.5rem,5.4vw,4.2rem);line-height:1.04;font-weight:800;letter-spacing:-.035em;margin-bottom:22px}
+.lead{font-size:1.2rem;max-width:30em;margin-bottom:32px}
+.field{display:flex;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:7px;max-width:470px;box-shadow:0 1px 2px rgba(23,24,28,.06)}
+.field:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,24,28,.12)}
+.field input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);padding:8px 12px}
+.field input:focus{outline:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{min-height:1.7em;margin-top:12px;font-weight:600;font-size:.98rem}
+.msg.ok{color:var(--green)} .msg.bad{color:var(--err)}
+.sub{font-size:.95rem;color:var(--mute);margin-top:6px}
+.sub a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* interactive phone */
+.stage{display:flex;flex-direction:column;align-items:center}
+.phone{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:38px;padding:26px 22px 22px;box-shadow:0 30px 60px -20px rgba(23,24,28,.28),0 0 0 8px var(--bg2)}
+.ph-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.ph-h b{font-size:1.15rem;color:var(--ink)}
+.ph-h span{font-size:.85rem;color:var(--mute)}
+.row{padding:12px 6px;border-radius:10px;cursor:pointer}
+.row:hover{background:var(--bg2)}
+.row .top{display:flex;justify-content:space-between;align-items:baseline}
+.row .n{font-weight:600;color:var(--ink)}
+.row .p{font-size:.85rem;color:var(--mute);margin-left:6px;font-weight:400}
+.row .v{font-weight:700;color:var(--ink)}
+.row .v.neg{color:var(--err)}
+.row input{width:84px;text-align:right;font:700 1rem var(--f);color:var(--ink);border:1.5px solid var(--blue);border-radius:8px;padding:2px 8px}
+.bar{height:5px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .25s}
+.tot{display:flex;justify-content:space-between;padding:14px 6px 12px;border-top:1.5px solid var(--ink);margin-top:6px;font-weight:700;color:var(--ink)}
+.sv{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--bg2);border-radius:18px;padding:14px}
+.sv small{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--body)}
+.sv small:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.sv .o small:before{background:var(--amber)}
+.sv strong{display:block;font-size:1.3rem;color:var(--ink);letter-spacing:-.02em}
+.rep{font-size:.84rem;margin:10px 4px 0;color:var(--body);min-height:1.3em}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{flex:1;font:600 .82rem var(--f);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 6px;cursor:pointer}
+.acts button:hover{border-color:var(--blue);color:var(--blue)}
+.try{font-size:.92rem;color:var(--mute);margin-top:22px;text-align:center}
+.try button{font:inherit;background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:0;margin-left:6px}
+
+/* sections */
+.band{background:var(--bg2)}
+section{padding:80px 0}
+.head{max-width:34em;margin-bottom:56px}
+h2{font-size:clamp(1.9rem,3.6vw,2.7rem);line-height:1.1;font-weight:800;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.step b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--blue);color:var(--blue);font-weight:700;margin-bottom:16px}
+.step h3{font-size:1.2rem;margin-bottom:8px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.feat.rev .txt{order:2}
+.feat h2{margin-bottom:16px}
+.feat p{max-width:30em;margin-bottom:14px}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.tree .g,.tree .i{display:flex;justify-content:space-between;padding:7px 0}
+.tree .g{font-weight:700;color:var(--ink);border-top:1px solid var(--line)}
+.tree .g:first-child{border-top:0}
+.tree .i{padding-left:18px;color:var(--body)}
+.copy{display:flex;align-items:center;gap:12px;margin:20px 0 14px;font-size:.88rem;color:var(--mute)}
+.copy:before,.copy:after{content:"";flex:1;height:1px;background:var(--line)}
+.months{display:flex;gap:10px}
+.months span{flex:1;text-align:center;padding:10px 4px;border-radius:10px;background:var(--bg2);font-weight:600;color:var(--ink);font-size:.92rem}
+.months span.on{background:var(--blue);color:#fff}
+.nw{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.nw b{font-size:2rem;color:var(--ink);letter-spacing:-.03em}
+.stack{display:flex;height:16px;border-radius:9px;overflow:hidden;margin-bottom:12px}
+.stack i:first-child{background:var(--green);width:86%}
+.stack i:last-child{background:var(--amber);width:14%}
+.leg{display:flex;justify-content:space-between;font-size:.92rem}
+.leg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--green)}
+.leg span.o:before{background:var(--amber)}
+.goal{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.goal .t{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:10px}
+.goal .tr{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.goal .tr i{display:block;height:100%;width:42%;background:var(--green)}
+.soon{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.soon div{border-top:2px solid var(--ink);padding-top:18px}
+.soon h3{font-size:1.15rem;margin-bottom:8px}
+
+/* built by */
+.by .feat{align-items:start}
+.by h2{margin-bottom:0}
+.by ul{list-style:none;margin:0;padding:0;max-width:30em}
+.by li a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:15px 4px;border-top:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
+.by li:last-child a{border-bottom:1px solid var(--line)}
+.by li a span{font-weight:400;color:var(--mute);font-size:.95rem;overflow-wrap:anywhere;text-align:right}
+.by li a:hover{background:var(--bg2)}
+.by li a:hover b{text-decoration:underline;text-underline-offset:3px}
+.by p{margin-bottom:20px;max-width:30em}
+
+/* naming band */
+.name{background:var(--blue);color:#D6D7DC}
+.name h2{color:#fff}
+.name .wrap{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.name form{background:#fff;border-radius:20px;padding:26px;color:var(--body)}
+.name label.l{display:block;font-weight:600;color:var(--ink);margin-bottom:6px;font-size:.95rem}
+.name input.t{width:100%;font:inherit;color:var(--ink);padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;margin-bottom:16px}
+.name input.t:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,24,28,.12)}
+.name .btn{width:100%}
+footer{padding:36px 0 56px;font-size:.95rem;color:var(--mute)}
+
+@media (max-width:900px){
+  .hero,.feat,.name .wrap{grid-template-columns:1fr;gap:48px}
+  .hero{padding-top:44px;padding-bottom:64px}
+  section{padding:56px 0}
+  .steps,.soon{grid-template-columns:1fr;gap:32px}
+  .feat.rev .txt{order:0}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top" aria-label="Untitled budgeting app">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#17181C"/><rect x="7" y="8" width="16" height="4" rx="2" fill="#fff"/><rect x="7" y="14" width="11" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="7" y="20" width="14" height="3" rx="1.5" fill="#fff" opacity=".55"/></svg>
+    Untitled
+  </a>
+  <a class="btn sm" href="#name">Join the waitlist</a>
+</div></nav>
+
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <h1>Set your budget once. Every month builds itself.</h1>
+    <p class="lead">Describe your budget a single time. Each new month starts from it, your past months stay exactly as they were, and your savings always show what is really there.</p>
+    <form class="waitlist" id="join" novalidate>
+      <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="field">
+        <input type="email" name="email" placeholder="Your email address" aria-label="Email address" autocomplete="email">
+        <button class="btn" type="submit">Join the waitlist</button>
+      </div>
+      <p class="msg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="sub">One email when the app opens, nothing else. <a href="#name">It has no name yet. Suggest one.</a></p>
+  </div>
+
+  <div class="stage">
+    <div class="phone" id="demo" aria-label="Interactive example of the monthly tracker">
+      <div class="ph-h"><b>This month</b><span>Example data</span></div>
+      <div id="rows"></div>
+      <div class="tot"><span>Left to spend</span><span class="num" id="total"></span></div>
+      <div class="sv">
+        <div><small>In hand</small><strong class="num" id="hand"></strong></div>
+        <div class="o"><small>Still to pay back</small><strong class="num" id="owed"></strong></div>
+      </div>
+      <p class="rep" id="rep"></p>
+      <div class="acts"><button type="button" id="take">Take 500 from savings</button><button type="button" id="pay">Pay back 100</button></div>
+    </div>
+    <p class="try">Try it: tap a row to change what is left. <button type="button" id="reset">Reset</button></p>
+  </div>
+</div>
+
+<div class="band"><section><div class="wrap">
+  <div class="head"><h2>From a one-time setup to a clear month.</h2><p>No rebuilding the same breakdown on the first of every month.</p></div>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Build your template</h3><p>Create groups like Home or Food, add the items inside, and set each amount once.</p></div>
+    <div class="step"><b>2</b><h3>Each month opens itself</h3><p>A new month copies the template. Past months are locked, so history never changes.</p></div>
+    <div class="step"><b>3</b><h3>Log in seconds</h3><p>Name, plan and balance sit on one line. Tap, type the new balance, done.</p></div>
+  </div>
+</div></section></div>
+
+<section><div class="wrap feat">
+  <div class="txt">
+    <h2>One template. Every month.</h2>
+    <p>Group your spending the way you think about it. A group adds up its items, so the plan for each part of your life is always one number.</p>
+    <p>Change an amount in March and April is untouched. Change the template and only future months pick it up.</p>
+  </div>
+  <div class="panel tree" aria-label="Example template">
+    <div class="g"><span>Home</span><span class="num">1,150</span></div>
+    <div class="i"><span>Rent</span><span class="num">1,000</span></div>
+    <div class="i"><span>Utilities</span><span class="num">150</span></div>
+    <div class="g"><span>Food</span><span class="num">800</span></div>
+    <div class="i"><span>Groceries</span><span class="num">600</span></div>
+    <div class="i"><span>Eating out</span><span class="num">200</span></div>
+    <div class="copy">Every new month copies this</div>
+    <div class="months"><span>Jan</span><span>Feb</span><span class="on">Mar</span></div>
+  </div>
+</div></section>
+
+<div class="band"><section><div class="wrap feat rev">
+  <div class="txt">
+    <h2>Savings that don't lie to you.</h2>
+    <p>Borrow from your savings and the app keeps two numbers apart: the cash that is really there, and what you still owe back to it. A healthy-looking total can't hide a gap.</p>
+    <p>It works out what to pay back each month and tracks how far you are from your emergency fund target.</p>
+  </div>
+  <div class="panel" aria-label="Example savings summary">
+    <div class="nw"><span>Savings including what you owe</span><b class="num">5,800</b></div>
+    <div class="stack"><i></i><i></i></div>
+    <div class="leg"><span>In hand <b class="num">5,000</b></span><span class="o">Owed back <b class="num">800</b></span></div>
+    <div class="goal">
+      <div class="t"><span>Emergency fund target</span><b class="num">12,000</b></div>
+      <div class="tr"><i></i></div>
+      <p class="sub">7,000 to go, measured on cash actually in hand.</p>
+    </div>
+  </div>
+</div></section></div>
+
+<section><div class="wrap">
+  <div class="head"><h2>Planned for after launch.</h2><p>These are not built yet. They are where the app goes next.</p></div>
+  <div class="soon">
+    <div><h3>See where it went</h3><p>Log each purchase against an item, then get a month-end report of spent versus planned for every line.</p></div>
+    <div><h3>Your own formulas</h3><p>Write a formula for any amount, like income minus essentials. The app shows it back in plain words.</p></div>
+    <div><h3>Gentle guidance</h3><p>Overspent? See what to hold off buying. Underspent? Choose whether to save the rest or spend it elsewhere.</p></div>
+  </div>
+</div></section>
+
+<div class="band"><section class="by"><div class="wrap feat">
+  <h2>Follow the build with Hamraz Hakeem.</h2>
+  <div>
+    <p>It isn't finished yet. I'm documenting the whole build on YouTube, so follow along as it comes together, or just say hello.</p>
+    <ul>
+      <li><a href="https://hamrazhakeem.com" target="_blank" rel="noopener noreferrer"><b>Website</b><span>hamrazhakeem.com</span></a></li>
+      <li><a href="https://github.com/hamrazhakeem" target="_blank" rel="noopener noreferrer"><b>GitHub</b><span>@hamrazhakeem</span></a></li>
+      <li><a href="https://www.linkedin.com/in/hamrazhakeem" target="_blank" rel="noopener noreferrer"><b>LinkedIn</b><span>/in/hamrazhakeem</span></a></li>
+      <li><a href="https://x.com/hamrazhakeem_" target="_blank" rel="noopener noreferrer"><b>X</b><span>@hamrazhakeem_</span></a></li>
+      <li><a href="https://medium.com/@hamrazhakeem" target="_blank" rel="noopener noreferrer"><b>Medium</b><span>@hamrazhakeem</span></a></li>
+      <li><a href="https://www.youtube.com/@hamrazhakeem" target="_blank" rel="noopener noreferrer"><b>YouTube</b><span>@hamrazhakeem</span></a></li>
+    </ul>
+  </div>
+</div></section></div>
+
+<div class="name" id="name"><section><div class="wrap">
+  <div>
+    <h2>It still needs a name.</h2>
+    <p>Got one? Send it in. Add your email too and you will also hear when the app launches.</p>
+  </div>
+  <form class="waitlist" novalidate>
+    <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <label class="l" for="idea">Your name idea</label>
+    <input class="t" id="idea" type="text" name="idea" maxlength="60" placeholder="Something short and memorable" autocomplete="off">
+    <label class="l" for="e2">Email for the launch note (optional)</label>
+    <input class="t" id="e2" type="email" name="email" placeholder="Your email address" autocomplete="email">
+    <button class="btn" type="submit">Send</button>
+    <p class="msg" role="status" aria-live="polite"></p>
+  </form>
+</div></section></div>
+</main>
+
+<footer><div class="wrap">This app is in development. Your email is used only to tell you when it launches, and you can ask for it to be deleted at any time.</div></footer>
+
+<script>
+/* ---------- interactive demo (made-up numbers) ---------- */
+(function () {
+  const START = { rows: [["Groceries",600,240],["Transport",150,90],["Eating out",200,15],["Fun",120,120]], hand: 5000, owed: 800 };
+  const MONTHS = 10;
+  let s, edit = -1;
+  const f = n => n.toLocaleString("en-IN");
+  const $ = id => document.getElementById(id);
+  function init() { s = { rows: START.rows.map(r => r.slice()), hand: START.hand, owed: START.owed }; edit = -1; render(); }
+  function render() {
+    $("rows").innerHTML = s.rows.map((r, i) => {
+      const pct = Math.max(0, Math.min(100, r[2] / r[1] * 100));
+      const val = edit === i
+        ? '<input type="number" inputmode="numeric" value="' + r[2] + '" aria-label="Balance for ' + r[0] + '">'
+        : '<span class="v num' + (r[2] < 0 ? ' neg' : '') + '">' + f(r[2]) + '</span>';
+      return '<div class="row" data-i="' + i + '"><div class="top"><span class="n">' + r[0] + '<span class="p">of ' + f(r[1]) + '</span></span>' + val + '</div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    }).join("");
+    $("total").textContent = f(s.rows.reduce((a, r) => a + r[2], 0));
+    $("hand").textContent = f(s.hand);
+    $("owed").textContent = f(s.owed);
+    $("rep").textContent = s.owed > 0 ? "Pay back " + f(Math.round(s.owed / MONTHS)) + " a month for " + MONTHS + " months." : "Nothing left to pay back.";
+    const inp = $("rows").querySelector("input");
+    if (inp) { inp.focus(); inp.select(); }
+  }
+  function commit(inp) {
+    if (edit < 0) return;
+    const r = s.rows[edit], v = parseInt(inp.value, 10);
+    if (!isNaN(v)) r[2] = Math.max(-r[1], Math.min(r[1], v));
+    edit = -1; render();
+  }
+  $("rows").addEventListener("click", e => {
+    const row = e.target.closest(".row");
+    if (!row || e.target.tagName === "INPUT") return;
+    edit = +row.dataset.i; render();
+  });
+  $("rows").addEventListener("keydown", e => { if (e.target.tagName === "INPUT" && e.key === "Enter") e.target.blur(); });
+  $("rows").addEventListener("focusout", e => { if (e.target.tagName === "INPUT") commit(e.target); });
+  $("take").onclick = () => { if (s.hand >= 500) { s.hand -= 500; s.owed += 500; render(); } };
+  $("pay").onclick = () => { const a = Math.min(100, s.owed); s.hand += a; s.owed -= a; render(); };
+  $("reset").onclick = init;
+  init();
+})();
+
+/* ---------- waitlist + name ideas (Supabase) ---------- */
+// Fill these in from Supabase: Project Settings > API
+const SUPABASE_URL = "https://jjgjzmidqgrasurxxkqm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_fcArje1tX1GuMmSSbUwbTQ_NCTKjsHr";
+
+function insert(table, row) {
+  return fetch(SUPABASE_URL + "/rest/v1/" + table, {
+    method: "POST",
+    headers: Object.assign(
+      { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Prefer": "return=minimal" },
+      SUPABASE_ANON_KEY.startsWith("eyJ") ? { "Authorization": "Bearer " + SUPABASE_ANON_KEY } : {} // legacy JWT anon keys only
+    ),
+    body: JSON.stringify(row)
+  });
+}
+document.querySelectorAll("form.waitlist").forEach(function (form) {
+  const msg = form.querySelector(".msg"), btn = form.querySelector("button[type=submit]");
+  const show = (t, c) => { msg.textContent = t; msg.className = "msg " + c; };
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (form.website.value) { show("Thanks, you're all set.", "ok"); return; } // honeypot
+    const email = form.email.value.trim().toLowerCase();
+    const idea = form.idea ? form.idea.value.trim() : "";
+    if (!email && !idea) { show(form.idea ? "Add a name idea, your email, or both." : "Enter your email address.", "bad"); return; }
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show("Enter a valid email address.", "bad"); return; }
+    btn.disabled = true; show("", "");
+    try {
+      const out = [];
+      if (email) {
+        const r = await insert("waitlist", { email: email });
+        if (r.status === 409) out.push("That email is already on the list.");
+        else if (r.ok) out.push("You're on the list.");
+        else throw new Error("waitlist");
+      }
+      if (idea) {
+        const r = await insert("name_ideas", { idea: idea });
+        if (!r.ok) throw new Error("idea");
+        out.push("Your name idea is saved. Thank you!");
+      }
+      show(out.join(" "), "ok"); form.reset();
+    } catch (err) {
+      show("Could not save that. Please try again in a minute.", "bad");
+    } finally { btn.disabled = false; }
+  });
+});
+</script>
+</body>
+</html>
