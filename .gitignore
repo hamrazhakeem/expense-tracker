@@ -1,0 +1,10 @@
+# Python (backend)
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+
+# Secrets
+.env
+.env.*

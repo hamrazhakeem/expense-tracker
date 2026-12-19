@@ -1,0 +1,1 @@
+"""Budget logic. Pure Python: no framework, database or I/O imports."""
