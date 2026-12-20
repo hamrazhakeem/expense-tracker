@@ -1,11 +1,14 @@
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.db import get_session
+from app.main import create_app
 
 TEST_DB = "expense_test"
 
@@ -30,9 +33,20 @@ def migrated_url():
 
 @pytest.fixture
 def session(migrated_url):
+    """A session whose work (even its commits) is rolled back when the test ends."""
     url, _ = migrated_url
     engine = create_engine(url)
-    with Session(engine) as s:
+    with engine.connect() as conn:
+        outer = conn.begin()
+        s = Session(bind=conn, join_transaction_mode="create_savepoint")
         yield s
-        s.rollback()
+        s.close()
+        outer.rollback()
     engine.dispose()
+
+
+@pytest.fixture
+def client(session):
+    app = create_app()
+    app.dependency_overrides[get_session] = lambda: session
+    return TestClient(app)

@@ -42,6 +42,17 @@ Repo copy is canonical. After editing, re-upload to the Claude Project.
  
 One entry per decision that changes scope, data model or rules. Newest first.
  
+### D-015 (2026-12-20): Needs and Wants in the template
+- Decision: Wants is the top-level Price Template parent named `Wants`;
+  Needs is every other top-level monthly parent (For Umma, Scooter, Rent,
+  Misc, Food in the sheet). The API finds Wants by that exact name. Regular
+  Savings = Monthly Pay − Needs − Wants is computed from those two totals.
+- Why: the sheet has no "Needs" parent, only five top-level parents plus
+  Wants. A `kind` column would add a migration for no v1 benefit (v1 is
+  personal and hardcoded). V2-09 replaces this with template-defined groups.
+- API note: the API calls the parent column `parent_id`; the database
+  column is `template_item_id` (D-012).
+
 ### D-014 (2026-12-20): Withdrawn is a table of amounts
 - Decision: each amount taken out of savings is one row in `withdrawal`
   (`month_id`, `withdrawn_amount` > 0, optional `note`). Withdrawn for a
@@ -220,6 +231,10 @@ Exit criteria for v1:
 - 0.2.0 step 2: SQLAlchemy models, Alembic and the first migration (D-012
   naming, D-014 withdrawals), 5 schema tests against real Postgres.
  
+- 0.2.0 step 3: constants API (GET, PUT) and Price Template API (tree with
+  computed Allocated, Needs, Wants, Regular Savings; add, edit, move, delete),
+  14 API tests (D-015).
+
 ### 0.1.0 (2026-12-19)
 - V1-06: `domain` module (exact money, savings formulas, budget checks)
   with 14 tests from real sheet values. Target release 0.1.0.
