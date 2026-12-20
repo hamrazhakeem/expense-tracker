@@ -1,18 +1,18 @@
 # Expense Tracker App: Product
-
+ 
 Status: planning (no code yet)
 Owner: Captain (solo)
 Last updated: 2026-12-19
-
+ 
 The sheet "Expense Tracker" stays the source of truth until the app passes
 the parallel run in DEVELOPMENT.md. Budget rules and formulas live in
 `BUDGET_RULES.md` (built from the live sheet). This doc never
 redefines them.
-
+ 
 ---
-
+ 
 ## 1. Why
-
+ 
 - **Flexibility.** Today I rebuild the whole monthly breakdown every month.
   I want to define the structure once (the Price Template) and have each
   month created from it, with every past month kept as history.
@@ -27,9 +27,9 @@ redefines them.
 - **Automation.** I currently ask Claude every day or two to read the sheet,
   diff it, validate the numbers and recompute repayment. The app should do
   this itself.
-
+ 
 ## 2. Principles
-
+ 
 1. Minimal and reliable over clever. No defensive complexity.
 2. The sheet's formulas are the spec. Implement exactly as written.
 3. History is immutable: changing the template or the current month never
@@ -37,28 +37,28 @@ redefines them.
 4. Every number the app shows must be reproducible against the sheet.
 5. Display never changes totals. Nothing on screen may be hidden in a way
    that makes the visible rows disagree with the total.
-
+ 
 **Direction.** v1 is deliberately personal: it is hardcoded to my own
 savings model. From v2 the app should work for other people too: generic
 items and values instead of fixed fields, a user-defined savings group, and
 user-defined formulas.
-
+ 
 ---
-
+ 
 ## 3. Pages (v1)
-
+ 
 | Page | What it does |
 |------|--------------|
 | Tracker | Current month: spend card (top-level parents with Allocated and Balance, plus Total) and savings card. Edit values in place. |
 | Price Template | Custom parent-child tree of budget items. Defines the structure every new month starts from. |
 | Constants | Edit Emergency Fund Target, Monthly Pay, Planned Repayment. |
 | Profile | Name, and History (read-only past months). Menu entry point to Constants and Price Template. |
-
+ 
 There is no separate "add/edit breakdown" page. Structure is defined in the
 Price Template; month-level changes are made on the Tracker.
-
+ 
 ## 4. Data model concepts (v1)
-
+ 
 - **Price Template:** a tree. Each item has a name, a parent (or none for
   top level), an amount (for leaves), an optional note, and a flag
   "not in monthly total" for non-monthly items (shampoo, conditioner, lip
@@ -87,18 +87,18 @@ Price Template; month-level changes are made on the Tracker.
 - **Money** is stored as exact decimals and rounded only for display.
 - **Savings card is fixed in v1** (Allocated, Repayment, Withdrawn and the
   formulas). In v2 it becomes a template-defined group (V2-09).
-
+ 
 ---
-
+ 
 ## 5. Roadmap
-
+ 
 Versions are milestones. Each feature has an ID (`V1-01`) used in commits,
 issues and the changelog. Status: `todo` / `doing` / `done` / `moved`.
-
+ 
 ### v1: Replace the sheet (match its numbers)
-
+ 
 Goal: run beside the sheet for a full month with identical results.
-
+ 
 | ID | Feature | Status |
 |----|---------|--------|
 | V1-01 | Price Template: custom parent-child tree; parent Allocated = sum of children; "not in monthly total" flag; optional notes | todo |
@@ -114,13 +114,13 @@ Goal: run beside the sheet for a full month with identical results.
 | V1-11 | Profile: name, History of past months | todo |
 | V1-12 | Month income: its own field, prefilled from Monthly Pay and editable; extra income is added here and goes to Repayment | todo |
 | V1-13 | Login: one user, no public sign-up, session cookie (see D-011) | todo |
-
+ 
 Not in v1: user-editable formulas, adding custom constants, child balances
 and drill-down, per-transaction spend logs, show/hide of parents, Help/FAQ/
 T&C, bank/UPI integration, encryption beyond platform defaults.
-
+ 
 ### v2: Know where the money went
-
+ 
 | ID | Feature | Status |
 |----|---------|--------|
 | V2-01 | User-settable formulas, set in the same form where an item is added to the Price Template (no separate tagging page); items without a formula just take a value | moved from v1 |
@@ -133,9 +133,9 @@ T&C, bank/UPI integration, encryption beyond platform defaults.
 | V2-08 | Collapse or group rows on the Tracker (display only; totals never change) | todo |
 | V2-09 | Savings group defined in the Price Template like any other group: items are inputs or formulas, formulas can read the previous month's value; replaces the fixed savings card | todo |
 | V2-10 | Months left for Repayment planned properly (e.g. derived from a plan end month) | todo |
-
+ 
 ### v3: Guidance and automation
-
+ 
 | ID | Feature | Status |
 |----|---------|--------|
 | V3-01 | On overspend: show which items I can't buy | todo |
@@ -144,20 +144,21 @@ T&C, bank/UPI integration, encryption beyond platform defaults.
 | V3-04 | Monthly budget health (shown on Profile) | todo |
 | V3-05 | UPI / bank automation | todo |
 | V3-06 | Encryption of stored data | todo |
-
+ 
 Help, FAQ and T&C are not planned.
-
+ 
 ---
-
+ 
 ## 6. Open questions
-
+ 
 - Deployment: where to host the API and Postgres together, and how.
   Planned later (see D-009). Fly.io is a candidate; check that its managed
   Postgres is available in Singapore.
 - v2: does the savings group need its own page, or does it live in the
   Price Template as a second kind of group? (Leaning: Price Template.)
-
+ 
 ## 7. Changes to this doc
-
+ 
 Edit here first, then re-upload to the Claude Project. Log scope moves in
 DEVELOPMENT.md under Decisions.
+ 
