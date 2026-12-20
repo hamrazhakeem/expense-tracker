@@ -1,8 +1,8 @@
 # Expense Tracker App: Product
  
-Status: planning (no code yet)
+Status: building v1 (0.1.0 released; 0.2.0 in progress)
 Owner: Captain (solo)
-Last updated: 2026-12-19
+Last updated: 2026-12-20
  
 The sheet "Expense Tracker" stays the source of truth until the app passes
 the parallel run in DEVELOPMENT.md. Budget rules and formulas live in
@@ -105,8 +105,8 @@ Goal: run beside the sheet for a full month with identical results.
 | V1-02 | Month snapshots: the current month is created from the template when opened; no manual breakdown building; edits on the Tracker affect only that month; past months are read-only | todo |
 | V1-03 | Constants screen: edit Emergency Fund Target, Monthly Pay, Planned Repayment | todo |
 | V1-04 | Global values reused across months (e.g. Still Owed carried forward, Repayment reading the constant) | todo |
-| V1-05 | Savings card per month: Allocated (prefilled with Regular Savings, editable), Repayment (typed), Withdrawn (log like `=500+1200`), In Hand, Net Savings, Still Owed, Gap to Target | todo |
-| V1-06 | Formulas **hardcoded in code**, exactly as in the Formulas tab: Regular Savings (Monthly Pay − Needs − Wants, from the template, excluding non-monthly items), In Hand, Net Savings, Still Owed, Gap to Target, including the one-time 60,720 in Net Savings (added once, in November) | doing |
+| V1-05 | Savings card per month: Allocated (prefilled with Regular Savings, editable), Repayment (typed), Withdrawn (a log of amounts, one row each; see D-014)`, In Hand, Net Savings, Still Owed, Gap to Target | todo |
+| V1-06 | Formulas **hardcoded in code**, exactly as in the Formulas tab: Regular Savings (Monthly Pay − Needs − Wants, from the template, excluding non-monthly items), In Hand, Net Savings, Still Owed, Gap to Target, including the one-time 60,720 in Net Savings (added once, in November) | done |
 | V1-07 | Tracker spend card: all top-level parents shown, each with Allocated (grey preview) and Balance, plus a Total row; name and balance visible with no horizontal swipe; tap to edit the balance (reduces the parent directly) | todo |
 | V1-08 | Optional note on any row | todo |
 | V1-09 | Daily check: "what changed since last snapshot" plus validation that In Hand, Net Savings, Still Owed and Gap to Target match the rules, and the month's budget identities (Total + Allocated + Repayment = month income; Pay − Needs − Wants ≥ Allocated + Repayment); a small difference, such as rounding in a typed Allocated, is shown, not treated as an error | todo |

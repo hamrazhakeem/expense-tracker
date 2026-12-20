@@ -1,6 +1,6 @@
 # Expense Tracker App: Development Conventions
  
-Last updated: 2026-12-19
+Last updated: 2026-12-20
  
 ## 1. Hard rules
  
@@ -42,6 +42,20 @@ Repo copy is canonical. After editing, re-upload to the Claude Project.
  
 One entry per decision that changes scope, data model or rules. Newest first.
  
+### D-014 (2026-12-20): Withdrawn is a table of amounts
+- Decision: each amount taken out of savings is one row in `withdrawal`
+  (`month_id`, `withdrawn_amount` > 0, optional `note`). Withdrawn for a
+  month = the sum of its rows. The sheet's typed `=500+1200` is not stored.
+- Why: exact, easy to audit and validate, and the app needs no expression
+  parser (D-001). The month's Withdrawn matches the sheet because the sheet's
+  expression is only a sum.
+- Schema notes (0.2.0): a self-reference follows D-012, so the parent
+  column of `template_item` and `month_item` is `template_item_id` /
+  `month_item_id`. The user table is `app_user` (`user` is reserved in
+  Postgres). Money columns are `numeric(14,2)`: only typed inputs are stored
+  (constants, Allocated, Repayment, item amounts, entries, withdrawals), and
+  every computed value stays exact in `domain/`.
+
 ### D-013 (2026-12-19): The app starts from zero spends
 - Decision: the app starts with no spends or past months. Only the
   running balances (In Hand, Net Savings) are seeded, from the sheet as of
@@ -202,6 +216,9 @@ Exit criteria for v1:
 ### Unreleased
 - 0.2.0 step 1: FastAPI skeleton, settings from environment, `/health`
   route, local Postgres via docker-compose, one API test.
+
+- 0.2.0 step 2: SQLAlchemy models, Alembic and the first migration (D-012
+  naming, D-014 withdrawals), 5 schema tests against real Postgres.
  
 ### 0.1.0 (2026-12-19)
 - V1-06: `domain` module (exact money, savings formulas, budget checks)
