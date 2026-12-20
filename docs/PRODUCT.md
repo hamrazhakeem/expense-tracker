@@ -2,7 +2,7 @@
 
 Status: planning (no code yet)
 Owner: Captain (solo)
-Last updated: 2026-12-06
+Last updated: 2026-12-19
 
 The sheet "Expense Tracker" stays the source of truth until the app passes
 the parallel run in DEVELOPMENT.md. Budget rules and formulas live in
@@ -81,7 +81,9 @@ Price Template; month-level changes are made on the Tracker.
   the parent; Balance = Allocated minus the sum of its entries. In v2 the
   same entries gain item-level attribution (the spend log).
 - **Savings opening.** The app starts from the sheet's In Hand and Net
-  Savings as of 30 Nov 2026, so the one-time 60,720 is never added again.
+  Savings as of the end of December 2026, with no spends logged. The first
+  app month is January 2027. The one-time 60,720 is already inside the
+  carried balances, so it is never added again.
 - **Money** is stored as exact decimals and rounded only for display.
 - **Savings card is fixed in v1** (Allocated, Repayment, Withdrawn and the
   formulas). In v2 it becomes a template-defined group (V2-09).
@@ -111,6 +113,7 @@ Goal: run beside the sheet for a full month with identical results.
 | V1-10 | Recompute Repayment = Still Owed ÷ months left whenever a withdrawal changes Still Owed; months left is a hardcoded constant, as in the sheet | todo |
 | V1-11 | Profile: name, History of past months | todo |
 | V1-12 | Month income: its own field, prefilled from Monthly Pay and editable; extra income is added here and goes to Repayment | todo |
+| V1-13 | Login: one user, no public sign-up, session cookie (see D-011) | todo |
 
 Not in v1: user-editable formulas, adding custom constants, child balances
 and drill-down, per-transaction spend logs, show/hide of parents, Help/FAQ/

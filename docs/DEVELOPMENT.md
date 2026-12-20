@@ -1,6 +1,6 @@
 # Expense Tracker App: Development Conventions
 
-Last updated: 2026-12-06
+Last updated: 2026-12-19
 
 ## 1. Hard rules
 
@@ -42,6 +42,34 @@ Repo copy is canonical. After editing, re-upload to the Claude Project.
 
 One entry per decision that changes scope, data model or rules. Newest first.
 
+### D-013 (2026-12-19): The app starts from zero spends
+- Decision: the app starts with no spends or past months. Only the
+  running balances (In Hand, Net Savings) are seeded, from the sheet as of
+  the end of December 2026. The first app month is January 2027 and it is
+  the parallel run. December and earlier stay in the sheet as the archive.
+- Why: starting mid-month would mean copying the sheet's typed spends into
+  the app. Balances are running totals, so they cannot start at zero
+  without breaking the chain and the one-time 60,720.
+- Supersedes the opening date in D-007 (30 Nov 2026).
+
+### D-012 (2026-12-19): Database naming standard
+- Decision: tables are singular snake_case. Every table has `id`,
+  `created_at`, `updated_at`. Foreign keys are `<table>_id`. Money columns
+  end in `_amount` and are `numeric(14,2)`. Booleans start with `is_`;
+  period dates end in `_start` (`month_start`, always the 1st); timestamps
+  end in `_at`. Ordering column is `sort_order`; the non-monthly flag is
+  `is_monthly`. Computed values (balances, In Hand, Net Savings, Still
+  Owed, Gap to Target) are never stored; `domain/` computes them on read.
+- Why: one convention from the first migration avoids renames later.
+
+### D-011 (2026-12-19): Login (v1)
+- Decision: one user, created by a command-line script; no public
+  sign-up. Password hashed with argon2. A successful login sets a signed
+  token in an httpOnly cookie valid for 30 days. Login attempts are
+  rate-limited. Cookies need the front end and API on subdomains of one
+  domain; that is settled with the deployment plan.
+- Why: the app holds financial data and will be on the internet.
+
 ### D-010 (2026-12-06): Constants are typed in v1
 - Decision: Emergency Fund Target, Monthly Pay and Planned Repayment are
   typed constants in v1. The sheet computes the first as 6 x Needs total and
@@ -70,6 +98,7 @@ One entry per decision that changes scope, data model or rules. Newest first.
   sheet. Proper planning (e.g. a plan end month) is V2-10.
 
 ### D-007 (2026-11-29): v1 data model
+- Update: the opening date was changed by D-013.
 - Decision: balances are derived from entries (each Tracker edit writes an
   entry; Balance = Allocated minus entries). The savings opening values are
   seeded from the sheet as of 30 Nov 2026 so the one-time 60,720 is never
@@ -141,7 +170,8 @@ One entry per decision that changes scope, data model or rules. Newest first.
 
 Exit criteria for v1:
 
-1. App and sheet are both updated for one full calendar month.
+1. App and sheet are both updated for one full calendar month, starting
+   on the 1st with no spends logged (planned: January 2027).
 2. Every day or two, compare these values for the month: In Hand,
    Net Savings, Still Owed, Gap to Target, Repayment. Tolerance: exact to
    the rupee.
@@ -170,6 +200,10 @@ Exit criteria for v1:
 ## 7. Changelog
 
 ### Unreleased
+- 0.2.0 step 1: FastAPI skeleton, settings from environment, `/health`
+  route, local Postgres via docker-compose, one API test.
+
+### 0.1.0 (2026-12-19)
 - V1-06: `domain` module (exact money, savings formulas, budget checks)
   with 14 tests from real sheet values. Target release 0.1.0.
 - Planning: roadmap and conventions drafted.
